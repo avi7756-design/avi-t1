@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<!-- saved from url=(0389)file:///C:/Users/Avi/OneDrive/%D7%A9%D7%95%D7%9C%D7%97%D7%9F%20%D7%94%D7%A2%D7%91%D7%95%D7%93%D7%94/%D7%9C%D7%A2%D7%91%D7%95%D7%93%D7%94%20-%D7%9C%D7%98%D7%99%D7%A4%D7%95%D7%9C%20-29032202/%D7%AA%D7%97%D7%96%D7%95%D7%A7%D7%94%20%20%D7%A9%D7%9C%20%20%D7%94%D7%9E%D7%97%D7%A9%D7%91%20%20180326/%D7%9E%D7%93%D7%A8%D7%99%D7%9A_%D7%AA%D7%97%D7%96%D7%95%D7%A7%D7%94_%D7%9E%D7%97%D7%A9%D7%91.html -->
+<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרכז תחזוקה למחשב</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --accent: #38bdf8;
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.12);
+  --yellow: #eab308;
+  --yellow-bg: rgba(234,179,8,0.1);
+  --red: #ef4444;
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.12);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #334155;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  direction: rtl;
+  line-height: 1.7;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: linear-gradient(135deg, #0f172a, #1e3a5f, #0f172a);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.06), transparent 50%);
+  pointer-events: none;
+}
+.header h1 { font-size: 2.4rem; color: #fff; margin-bottom: 6px; position: relative; }
+.header h1 span { color: var(--accent); }
+.header p { color: var(--muted); font-size: 0.95rem; position: relative; }
+
+/* ACTION BUTTONS - MAIN */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.action-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.action-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  transition: height 0.3s;
+}
+.action-card:hover { transform: translateY(-4px); }
+.action-card:active { transform: translateY(-1px); }
+
+.action-card.quick { border-color: rgba(34,197,94,0.3); }
+.action-card.quick::before { background: var(--green); }
+.action-card.quick:hover { border-color: var(--green); background: var(--green-bg); }
+
+.action-card.deep { border-color: rgba(167,139,250,0.3); }
+.action-card.deep::before { background: var(--purple); }
+.action-card.deep:hover { border-color: var(--purple); background: var(--purple-bg); }
+
+.action-card.schedule { border-color: rgba(234,179,8,0.3); }
+.action-card.schedule::before { background: var(--yellow); }
+.action-card.schedule:hover { border-color: var(--yellow); background: var(--yellow-bg); }
+
+.action-icon { font-size: 42px; margin-bottom: 12px; }
+.action-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+.action-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+.action-time {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.quick .action-time { background: rgba(34,197,94,0.15); color: var(--green); }
+.deep .action-time { background: rgba(167,139,250,0.15); color: var(--purple); }
+.schedule .action-time { background: rgba(234,179,8,0.15); color: var(--yellow); }
+
+/* STATUS TOAST */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #1e3a5f;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 14px;
+  z-index: 1000;
+  transition: transform 0.4s ease;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* SECTION */
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+.section-header:hover { background: rgba(255,255,255,0.03); }
+.section-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.1rem; font-weight: 700;
+}
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 16px;
+  font-size: 0.7rem; font-weight: 600;
+}
+.badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-purple { background: rgba(167,139,250,0.15); color: var(--purple); }
+.badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.arrow-icon {
+  font-size: 12px; color: var(--muted);
+  transition: transform 0.3s;
+}
+.section.open .arrow-icon { transform: rotate(180deg); }
+.section-body {
+  display: none;
+  padding: 0 22px 22px;
+}
+.section.open .section-body { display: block; }
+
+/* STEPS */
+.step {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 12px; border-radius: 10px; margin-bottom: 6px;
+  transition: background 0.15s;
+}
+.step:hover { background: rgba(255,255,255,0.03); }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(56,189,248,0.12); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.step h4 { font-size: 13px; margin-bottom: 2px; }
+.step p { font-size: 12px; color: var(--muted); }
+
+.code-box {
+  background: #0c1222; border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px; margin: 8px 0;
+  font-family: 'Cascadia Code', 'Courier New', monospace;
+  font-size: 12px; color: var(--accent); direction: ltr; text-align: left;
+  position: relative;
+}
+.copy-btn {
+  position: absolute; top: 6px; right: 6px;
+  background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3);
+  color: var(--accent); padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; cursor: pointer; transition: background 0.15s;
+}
+.copy-btn:hover { background: rgba(56,189,248,0.3); }
+
+/* INFO BOXES */
+.info-box {
+  border-radius: 10px; padding: 12px 16px; margin: 10px 0;
+  font-size: 12px; line-height: 1.7;
+}
+.info-green { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); color: var(--green); }
+.info-yellow { background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.2); color: var(--yellow); }
+.info-red { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+
+/* SAFETY GRID */
+.safety-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.safety-col h4 { margin-bottom: 10px; font-size: 14px; }
+.safety-list { list-style: none; }
+.safety-list li {
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+.safety-list li:last-child { border-bottom: none; }
+
+/* FAQ */
+.faq-item { border-bottom: 1px solid rgba(255,255,255,0.05); }
+.faq-item:last-child { border-bottom: none; }
+.faq-q {
+  padding: 12px 0; cursor: pointer; font-weight: 600;
+  font-size: 13px; display: flex; justify-content: space-between; align-items: center;
+}
+.faq-q:hover { color: var(--accent); }
+.faq-a {
+  display: none; padding: 0 0 14px; font-size: 12px;
+  color: var(--muted); line-height: 1.8;
+}
+.faq-item.open .faq-a { display: block; }
+
+/* FILE LIST */
+.file-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 12px;
+}
+.file-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+}
+.file-icon { font-size: 24px; }
+.file-name { font-size: 12px; font-weight: 600; }
+.file-desc { font-size: 11px; color: var(--muted); }
+
+/* FOOTER */
+.footer {
+  text-align: center; padding: 20px; color: var(--muted);
+  font-size: 11px; margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .action-grid { grid-template-columns: 1fr; }
+  .safety-grid { grid-template-columns: 1fr; }
+  .file-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🛠 מרכז <span>תחזוקה</span></h1>
+  <p>Lenovo Windows 10/11 | v2.1 | 08/04/2026</p>
+</div>
+
+<!-- ====== MAIN ACTION BUTTONS ====== -->
+<div class="action-grid">
+
+  <div class="action-card quick" onclick="runScript(&#39;quick&#39;)">
+    <div class="action-icon">⚡</div>
+    <div class="action-title">ניקוי מהיר</div>
+    <div class="action-desc">לחיצה כפולה על הקובץ - מנקה מיד!<br>קבצים זמניים, מטמון, סל מיחזור</div>
+    <div class="action-time">15-30 דקות</div>
+  </div>
+
+  <div class="action-card deep" onclick="runScript(&#39;deep&#39;)">
+    <div class="action-icon">🌙</div>
+    <div class="action-title">תחזוקה שבועית</div>
+    <div class="action-desc">ניקוי + תיקון מערכת + אופטימיזציה<br>מומלץ לשעות הלילה</div>
+    <div class="action-time">45-90 דקות</div>
+  </div>
+
+  <div class="action-card schedule" onclick="runScript(&#39;schedule&#39;)">
+    <div class="action-icon">🕒</div>
+    <div class="action-title">התקן תזמון</div>
+    <div class="action-desc">הרץ פעם אחת - התחזוקה תרוץ<br>אוטומטית כל שבוע!</div>
+    <div class="action-time">פעם אחת</div>
+  </div>
+
+</div>
+
+<!-- HOW TO USE -->
+<div class="section open">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">👉 איך להשתמש - 3 צעדים</div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>לחץ כפול על <strong style="color:var(--green)">ניקוי_מהיר.bat</strong></h4>
+        <p>חלון שחור ייפתח, יבקש הרשאת מנהל - אשר "Yes". הניקוי רץ אוטומטית.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>אחרי שהתרצית - לחץ כפול על <strong style="color:var(--purple)">תחזוקה_שבועית.bat</strong></h4>
+        <p>זה הסקריפט העמוק. מומלץ להריץ בלילה כשלא עובדים על המחשב.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>מרוצה? לחץ כפול על <strong style="color:var(--yellow)">התקן_תזמון_שבועי.bat</strong></h4>
+        <p>פעם אחת - מכאן הכל רץ אוטומטי: שישי 12:00 ניקוי, שבת 02:00 תחזוקה עמוקה.</p>
+      </div>
+    </div>
+
+    <div class="info-green">
+      <strong>חשוב:</strong> כשנפתח חלון "User Account Control" - לחץ <strong>Yes</strong>.
+      זה נדרש כי ניקוי מערכת דורש הרשאות מנהל. אין סיכון - הסקריפטים בטוחים לחלוטין.
+    </div>
+
+  </div>
+</div>
+
+<!-- FILES -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">📁 הקבצים בתיקייה</div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+      כל הקבצים נמצאים באותה תיקייה. לחיצה כפולה מפעילה אותם.
+    </p>
+    <div class="file-grid">
+      <div class="file-item">
+        <div class="file-icon">⚡</div>
+        <div>
+          <div class="file-name" style="color:var(--green)">ניקוי_מהיר.bat</div>
+          <div class="file-desc">לחיצה כפולה = ניקוי מיידי</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">🌙</div>
+        <div>
+          <div class="file-name" style="color:var(--purple)">תחזוקה_שבועית.bat</div>
+          <div class="file-desc">ניקוי + תיקון + אופטימיזציה</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">🕒</div>
+        <div>
+          <div class="file-name" style="color:var(--yellow)">התקן_תזמון_שבועי.bat</div>
+          <div class="file-desc">הרץ פעם אחת - מתזמן אוטומטי</div>
+        </div>
+      </div>
+      <div class="file-item">
+        <div class="file-icon">📄</div>
+        <div>
+          <div class="file-name" style="color:var(--accent)">מדריך_תחזוקה_מחשב.html</div>
+          <div class="file-desc">הקובץ הזה - המדריך</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT QUICK DOES -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">⚡ מה ניקוי מהיר עושה? <span class="badge badge-green">15-30 דק'</span></div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="step"><div class="step-num">1</div><div><h4>קבצים זמניים (TEMP)</h4><p>מוחק אלפי קבצים זמניים ש-Windows ותוכנות יוצרים ושוכחים</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>מטמון דפדפנים</h4><p>Chrome, Edge, Firefox - מנקה תמונות וקבצים שנטענו. לא נוגע בסיסמאות!</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>מטמון Teams, Slack</h4><p>אפליקציות צ'אט צוברות מטמון כבד - ניקוי משחרר מקום ומאיץ</p></div></div>
+    <div class="step"><div class="step-num">4</div><div><h4>סל מיחזור</h4><p>מרוקן את סל המיחזור</p></div></div>
+    <div class="step"><div class="step-num">5</div><div><h4>עדכוני Windows ישנים</h4><p>קבצי עדכון שכבר הותקנו ולא צריך אותם</p></div></div>
+    <div class="step"><div class="step-num">6</div><div><h4>Crash Dumps + Prefetch ישן</h4><p>דוחות קריסה ישנים וקבצי Prefetch מעל 30 יום</p></div></div>
+    <div class="step"><div class="step-num">7</div><div><h4>Thumbnails + Recent</h4><p>מטמון תמונות ממוזערות וקיצורים ישנים (60+ יום)</p></div></div>
+    <div class="step"><div class="step-num">8</div><div><h4>Windows Disk Cleanup</h4><p>מפעיל את כלי הניקוי הרשמי של Windows</p></div></div>
+  </div>
+</div>
+
+<!-- WHAT DEEP DOES -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">🌙 מה תחזוקה שבועית עושה? <span class="badge badge-purple">45-90 דק'</span></div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">כל מה שבניקוי מהיר, ובנוסף:</p>
+    <div class="step"><div class="step-num">+</div><div><h4>DISM - תיקון תמונת מערכת</h4><p>בודק ומתקן את תמונת Windows עצמה. לוקח 10-20 דקות.</p></div></div>
+    <div class="step"><div class="step-num">+</div><div><h4>SFC - בדיקת קבצי מערכת</h4><p>סורק את כל קבצי Windows ומתקן פגומים. 10-15 דקות.</p></div></div>
+    <div class="step"><div class="step-num">+</div><div><h4>אופטימיזציית דיסק</h4><p>SSD = TRIM, HDD = דפרגמנטציה. מזהה אוטומטית.</p></div></div>
+    <div class="step"><div class="step-num">+</div><div><h4>DNS Cache</h4><p>ניקוי מטמון DNS - משפר גלישה</p></div></div>
+    <div class="step"><div class="step-num">+</div><div><h4>Visual Effects</h4><p>מכוון אפקטים ויזואליים למצב ביצועים</p></div></div>
+
+    <div class="info-yellow">
+      <strong>טיפ:</strong> הרץ לפני השינה. סגור את כל התוכניות. הלוג נשמר על שולחן העבודה.
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE INFO -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">🕒 תזמון שבועי - פרטים <span class="badge badge-yellow">אוטומטי</span></div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="step"><div class="step-num">📅</div><div><h4>שישי 12:00 - ניקוי מהיר</h4><p>רץ אוטומטי כל יום שישי. אם המחשב כבוי - ירוץ כשיידלק.</p></div></div>
+    <div class="step"><div class="step-num">🌙</div><div><h4>שבת 02:00 - תחזוקה עמוקה</h4><p>רץ בלילה. המחשב יתעורר מ-Sleep אם צריך.</p></div></div>
+
+    <p style="font-size:13px;color:var(--muted);margin-top:14px;">לביטול, פתח PowerShell כמנהל והרץ:</p>
+    <div class="code-box">
+      <button class="copy-btn" onclick="copyCode(this)">העתק</button>
+      schtasks /delete /tn "PC-Maintenance-QuickClean" /f<br>
+      schtasks /delete /tn "PC-Maintenance-DeepClean" /f
+    </div>
+  </div>
+</div>
+
+<!-- SAFETY -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">🔒 בטיחות - מה נמחק ומה לא</div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="safety-grid">
+      <div class="safety-col">
+        <h4 style="color:var(--green);">✔ נמחק (בטוח):</h4>
+        <ul class="safety-list">
+          <li>🗑 קבצים זמניים (TEMP)</li>
+          <li>🗑 מטמון דפדפנים (לא סיסמאות!)</li>
+          <li>🗑 סל מיחזור</li>
+          <li>🗑 עדכוני Windows שהורדו</li>
+          <li>🗑 Crash Dumps ודוחות שגיאה</li>
+          <li>🗑 מטמון Teams, Slack</li>
+          <li>🗑 Thumbnail Cache</li>
+          <li>🗑 Prefetch ישן (30+ יום)</li>
+        </ul>
+      </div>
+      <div class="safety-col">
+        <h4 style="color:var(--red);">✖ לא נוגעים לעולם:</h4>
+        <ul class="safety-list">
+          <li>🔒 מסמכים, תמונות, וידאו</li>
+          <li>🔒 תוכנות מותקנות</li>
+          <li>🔒 סיסמאות שמורות בדפדפן</li>
+          <li>🔒 היסטוריית גלישה</li>
+          <li>🔒 עוגיות כניסה לאתרים</li>
+          <li>🔒 הגדרות מערכת קריטיות</li>
+          <li>🔒 קבצי רישיון ודרייברים</li>
+          <li>🔒 שום דבר בשולחן העבודה</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title">❓ שאלות נפוצות</div>
+    <span class="arrow-icon">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="faq-item" onclick="this.classList.toggle(&#39;open&#39;)">
+      <div class="faq-q">הסקריפט לא רץ / "Windows protected your PC" <span class="arrow-icon">▼</span></div>
+      <div class="faq-a">
+        1. לחץ "More info" ואז "Run anyway"<br>
+        2. אם עדיין לא עובד: לחץ ימני על הקובץ &gt; Properties &gt; סמן "Unblock" &gt; OK<br>
+        3. נסה שוב
+      </div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle(&#39;open&#39;)">
+      <div class="faq-q">האם צריך לסגור דפדפנים? <span class="arrow-icon">▼</span></div>
+      <div class="faq-a">לא חובה. אם הדפדפן פתוח, חלק מהמטמון יהיה נעול ויידלג בבטחה. לתוצאה מיטבית - סגור הכל.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle(&#39;open&#39;)">
+      <div class="faq-q">הסיסמאות שלי בדפדפן יימחקו? <span class="arrow-icon">▼</span></div>
+      <div class="faq-a"><strong>לא.</strong> רק מטמון (Cache) נמחק - תמונות וקבצים זמניים. סיסמאות, סימניות, היסטוריה, ועוגיות כניסה נשארים.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle(&#39;open&#39;)">
+      <div class="faq-q">מה ההבדל בין .bat ל-.ps1? <span class="arrow-icon">▼</span></div>
+      <div class="faq-a">
+        <strong>.bat</strong> - לחיצה כפולה מפעילה מיד (מומלץ!).<br>
+        <strong>.ps1</strong> - דורש פתיחת PowerShell ידנית. גרסה מתקדמת יותר עם לוג מפורט.<br>
+        שניהם עושים את אותו דבר. השתמש ב-BAT לנוחות.
+      </div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle(&#39;open&#39;)">
+      <div class="faq-q">איך לבדוק שהתזמון עובד? <span class="arrow-icon">▼</span></div>
+      <div class="faq-a">
+        1. לחץ Win+R, הקלד <code>taskschd.msc</code>, Enter<br>
+        2. חפש "PC-Maintenance" ברשימה<br>
+        3. תראה "Last Run Time" ו-"Next Run Time"
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  מרכז תחזוקה למחשב | v2.1 | 08/04/2026<br>
+  הסקריפטים בטוחים - לא מוחקים קבצים אישיים, סיסמאות, או תוכנות
+</div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+function toggleSection(header) {
+  header.closest('.section').classList.toggle('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function runScript(type) {
+  const files = {
+    quick: 'ניקוי_מהיר.bat',
+    deep: 'תחזוקה_שבועית.bat',
+    schedule: 'התקן_תזמון_שבועי.bat'
+  };
+  const msgs = {
+    quick: 'לחץ כפול על הקובץ: ' + files.quick,
+    deep: 'לחץ כפול על הקובץ: ' + files.deep,
+    schedule: 'לחץ כפול על הקובץ: ' + files.schedule
+  };
+  showToast(msgs[type] + ' (בתיקייה שלך)');
+}
+
+function copyCode(btn) {
+  const code = btn.parentElement.textContent.replace('העתק', '').replace('הועתק!', '').trim();
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'הועתק!';
+    setTimeout(() => btn.textContent = 'העתק', 1500);
+  });
+}
+</script>
+
+
+
+</body></html>
