@@ -1,277 +1,233 @@
 ---
 name: drive-linked-index
 description: >
-  Universal skill for building a linked Word/PDF index document where every document
-  reference is a clickable hyperlink to Google Drive. Scans a Drive folder, extracts
-  share links, and produces a professionally formatted RTL Hebrew document (DOCX + PDF)
-  with three sections: narrative text with embedded links, a reference table, and a
-  master folder link. Works across Claude Code, Claude.ai, and Claude Cowork.
-  Use when the user wants to create an index, catalog, table of contents, or reference
-  document that links to files stored in Google Drive — especially for legal, financial,
-  or organizational use cases in Hebrew.
+  Build a professionally formatted Word document (DOCX) where every document
+  reference is a clickable hyperlink to Google Drive. Scans a Drive folder,
+  maps references to share links, and produces a document with embedded
+  hyperlinks, a reference table, and a master folder link.
+  Supports both RTL (Hebrew/Arabic) and LTR (English/etc.) documents.
+  Works across Claude Code, Claude.ai, and Claude Cowork.
+  Use when the user wants to create an index, catalog, table of contents,
+  or reference document linking to files stored in Google Drive.
 ---
 
-# drive-linked-index — בונה אינדקס מקושר ל-Google Drive
+# drive-linked-index
 
-סקיל אוניברסלי ליצירת מסמך Word/PDF מקצועי שבו **כל הפניה למסמך היא היפר-לינק כחול לחיץ** שנפתח ישירות מ-Google Drive.
-
-מיועד לשליחה במייל — הנמען פותח כל מסמך בלחיצה, בלי לצרף קבצים כבדים.
+Build a linked index document where every reference is a clickable Google Drive
+hyperlink. Designed for legal, financial, or organizational use cases where
+documents need to be shared by link rather than attachment.
 
 ---
 
-## 🎯 מתי להפעיל את הסקיל
+## When to activate
 
+Trigger phrases (any language):
+
+- "Build a linked index from my Drive folder"
+- "Create a document with clickable links to my Drive files"
+- "Make a reference table with Drive hyperlinks"
+- "Prepare a document package for my lawyer / accountant / court"
 - "בנה לי אינדקס מקושר לתיקייה ב-Drive"
-- "תקשר את המסמכים בהשתלשלות לקבצים ב-Drive"
-- "צור טבלת מפתח עם לינקים לכל הקבצים"
-- "הכן חבילת מסמכים לעורך דין / רואה חשבון / בית משפט"
-- "Build a linked document index from my Google Drive folder"
+- "תקשר את המסמכים לקבצים ב-Drive"
 
 ---
 
-## 🛡️ חוקי ברזל (NON-NEGOTIABLE)
+## Iron laws (NON-NEGOTIABLE)
 
-1. **קישורים מלאים בלבד** — כל לינק חייב להיות `https://drive.google.com/...` (webViewLink), **לעולם לא** נתיב מקומי (`C:\...` / `/Users/...`).
-2. **לעולם לא למחוק או לשנות קבצים** בתיקיית ה-Drive — קריאה בלבד.
-3. **התראת הרשאות** — אם התיקייה משותפת כ"עורך" (`editor`), התרע למשתמש שנדרש לשנות ל-**"צופה"** (`viewer`) כדי למנוע שינוי/מחיקה של ראיות. **אל תעצור** — המשך לבנות.
-4. **RTL מלא** — כל המסמך כולל טבלאות חייב להיות מימין לשמאל (`bidi`, `rtl`, `bidiVisual`).
-5. **Human-in-the-Loop** — הצג את טבלת הקישורים לאישור לפני יצירת המסמך הסופי.
-6. **שני פורמטים** — תמיד הפק גם DOCX (לעריכה) וגם PDF (לשליחה — לינקים לחיצים בכל מכשיר).
+1. **Full URLs only** — every link must be `https://drive.google.com/...` (webViewLink). NEVER use local paths (`C:\...`, `/Users/...`).
+2. **Never modify Drive files** — read-only access. Never delete, move, or edit files in Google Drive.
+3. **Permission warning** — if the folder is shared as "editor", warn the user to switch to "viewer" to prevent modification of evidence. Do NOT stop — continue building.
+4. **Correct text direction** — RTL documents use `w:bidi`, `w:rtl`, `w:bidiVisual` on all paragraphs and tables. LTR documents use standard left alignment.
+5. **Human-in-the-Loop** — show the mapping table for user approval before building the final document.
+6. **Dual format** — always produce DOCX (editable) and attempt PDF (clickable links on any device) when tools are available.
 
 ---
 
-## 🏗️ ארכיטקטורה: תאימות רב-סביבתית
+## Multi-environment architecture
 
-הסקיל מתוכנן לעבוד בכל סביבת Claude:
+The skill adapts to whatever Claude environment is available:
 
-| סביבה | כלי סריקת Drive | כלי יצירת מסמך | הערות |
-|--------|-----------------|----------------|-------|
-| **Claude Code** (CLI/Web) | `mcp__Google_Drive__search_files`, `mcp__Google_Drive__list_recent_files`, `mcp__Google_Drive__get_file_metadata` | Python `python-docx` / Bash `pandoc` | גישה מלאה לכלי MCP |
-| **Claude.ai** (Chat) | Google Drive MCP (אם מחובר) או קלט ידני מהמשתמש | יצירת קוד Python שהמשתמש מריץ, או Artifact | המשתמש מעתיק-מדביק קישורים |
-| **Claude Cowork** | Google Drive Integration | יצירת מסמך דרך כלים זמינים | תלוי באינטגרציות הזמינות |
+| Environment | Drive scanning | Document generation | Notes |
+|---|---|---|---|
+| **Claude Code** (CLI/Web) | Google Drive MCP tools | Python `python-docx` directly | Full automated pipeline |
+| **Claude.ai** (Chat) | User pastes links manually | Generate Python script for user to run, or Artifact | Step-by-step guidance |
+| **Claude Cowork** | Drive integration if connected, else manual | Available document tools | Depends on integrations |
 
-### אסטרטגיית Fallback
+### Fallback strategy
 
 ```
-האם Google Drive MCP זמין?
-  ├─ כן → סרוק אוטומטית (Phase 2A)
-  └─ לא → בקש מהמשתמש להדביק קישורים ידנית (Phase 2B)
+Is Google Drive MCP available?
+  +-- Yes -> Auto-scan (Phase 2A)
+  +-- No  -> Ask user for links manually (Phase 2B)
 
-האם python-docx / pandoc זמינים?
-  ├─ כן → בנה DOCX ישירות (Phase 4A)
-  └─ לא → ייצר קוד Python להורדה + הוראות הרצה (Phase 4B)
+Is python-docx available?
+  +-- Yes -> Build DOCX directly (Phase 4A)
+  +-- No  -> Generate downloadable Python script + instructions (Phase 4B)
 ```
 
 ---
 
-## 🔄 תהליך ביצוע (6 פאזות)
+## Workflow (6 phases)
 
-### Phase 1 — קליטת קלט ואימות
+### Phase 1 — Input and validation
 
-שאל את המשתמש:
+Ask the user:
 
-1. **מסמך הבסיס** — טקסט "השתלשלות אירועים" / מכתב / כל מסמך שצריך לקשר (קובץ או טקסט ישיר).
-2. **תיקיית Google Drive** — קישור לתיקייה שבה כל המסמכים התומכים כבר מועלים.
-3. **שם קובץ פלט** — ברירת מחדל: `אינדקס-מקושר_YYYY-MM-DD`.
-4. **שפת מסמך** — ברירת מחדל: עברית (RTL).
+1. **Base document** — the narrative text (timeline, letter, report) to link. File or pasted text.
+2. **Google Drive folder** — link to the folder where supporting documents are uploaded.
+3. **Output filename** — default: `linked-index_YYYY-MM-DD`.
+4. **Document language** — default: detect from input. Use `rtl` for Hebrew/Arabic, `ltr` for English and other LTR languages.
 
-אמת:
-- שקישור ה-Drive תקין (מתחיל ב-`https://drive.google.com/drive/folders/`).
-- שהמשתמש מאשר שהקבצים כבר מועלים (הסקיל **לא מעלה** קבצים).
+Validate:
+- The Drive link is valid (starts with `https://drive.google.com/drive/folders/`).
+- The user confirms files are already uploaded (this skill does NOT upload files).
 
-### Phase 2A — סריקת Drive אוטומטית (כש-MCP זמין)
+### Phase 2A — Automatic Drive scan (when MCP is available)
 
-1. השתמש ב-`mcp__Google_Drive__search_files` או `mcp__Google_Drive__list_recent_files` כדי לסרוק את התיקייה.
-2. לכל קובץ, שלוף:
-   - `name` — שם הקובץ
-   - `webViewLink` — הקישור הלחיץ המלא
-   - `mimeType` — סוג הקובץ
-   - `parents` — תיקיית משנה
-   - `sharingStatus` — הרשאת שיתוף
-3. **בדוק הרשאות:** אם כל מי שיש לו קישור = `editor`:
+1. Use `mcp__Google_Drive__search_files` or `mcp__Google_Drive__list_recent_files` to scan the folder.
+2. For each file, extract:
+   - `name` — filename
+   - `webViewLink` — the clickable full URL
+   - `mimeType` — file type
+   - `parents` — subfolder
+   - `sharingStatus` — sharing permissions
+3. **Check permissions:** if anyone with the link = `editor`:
    ```
-   ⚠️ התראת אבטחה: התיקייה משותפת כ"עורך" — כל מי שיקבל את הלינק יוכל
-   לשנות/למחוק מסמכים. מומלץ מאוד לשנות ל"צופה" (Viewer) בהגדרות השיתוף
-   של Google Drive לפני שליחת האינדקס.
+   WARNING: The folder is shared as "editor" — anyone with the link can
+   modify or delete documents. Strongly recommend changing to "viewer"
+   in Google Drive sharing settings before sending the index.
    ```
-4. בנה רשימת מיפוי: `שם קובץ ↔ קישור Drive`.
+4. Build mapping list: `filename <-> Drive link`.
 
-### Phase 2B — קלט ידני (כש-MCP לא זמין)
+### Phase 2B — Manual input (when MCP is unavailable)
 
-בקש מהמשתמש:
-> "הדבק טבלה עם שני עמודות: **שם הקובץ** ו**קישור ה-Drive** שלו.
-> אפשר גם להדביק את כל הקישורים ברשימה ואני אמפה אותם לטקסט."
+Ask the user:
+> "Paste a table with two columns: **filename** and **Drive link**.
+> You can also paste a list of links and I'll map them to the text."
 
-קבל בכל פורמט: טבלה, רשימה, CSV, JSON — ופרסר לפורמט אחיד.
+Accept any format: table, list, CSV, JSON — parse to uniform format.
 
-### Phase 3 — מיפוי אזכורים ← קישורים
+### Phase 3 — Map references to links
 
-1. סרוק את מסמך הבסיס ("השתלשלות") וזהה כל אזכור של מסמך:
-   - דפוסים: `"מסמך 1"`, `"נספח א'"`, `"חשבונית מ-15.3.24"`, `"ראו מכתב מצורף"`, `"Document 3"`
-   - מספרים סדרתיים, שמות קבצים, תיאורי מסמכים
-2. בנה טבלת מיפוי:
+1. Scan the base document and identify every document reference:
+   - Patterns: `"Document 1"`, `"Appendix A"`, `"Invoice from 15.3.24"`, `"see attached letter"`, `"מסמך 3"`, `"נספח א'"`
+   - Serial numbers, filenames, document descriptions
+2. Build mapping table:
 
-| # | אזכור בטקסט | → קובץ ב-Drive | קישור | ביטחון |
-|---|-------------|---------------|-------|--------|
-| 1 | "מסמך 1 - חשבונית" | `2024-03-15_חשבונית.pdf` | `https://drive.google.com/file/d/abc123/view` | 95% |
-| 2 | "נספח ג'" | `נספח-ג-חוזה.pdf` | `https://drive.google.com/file/d/def456/view` | 80% |
-| 3 | "המכתב מחודש מאי" | ??? | — | _REVIEW_ |
+| # | Reference in text | Drive file | Link | Confidence |
+|---|---|---|---|---|
+| 1 | "Document 1 - Invoice" | `2024-03-15_invoice.pdf` | `https://drive.google.com/file/d/abc123/view` | 95% |
+| 2 | "Appendix C" | `appendix-c-contract.pdf` | `https://drive.google.com/file/d/def456/view` | 80% |
+| 3 | "The letter from May" | ??? | — | _REVIEW_ |
 
-3. אזכורים עם ביטחון < 70% → סמן כ-`_REVIEW_` והצג למשתמש להתאמה ידנית.
+3. References with confidence < 70% -> mark as `_REVIEW_` and present to user for manual matching.
 
-**⏸️ עצור לאישור המשתמש** לפני המשך לפאזה 4.
+**STOP for user approval** before proceeding to Phase 4.
 
-### Phase 4A — בניית מסמך Word (כשכלים זמינים)
+### Phase 4A — Build Word document (when tools are available)
 
-בנה DOCX עם שלושה חלקים:
+Build DOCX with three sections:
 
-#### חלק א' — טקסט ההשתלשלות המקושר
-- העתק את הטקסט המקורי.
-- כל אזכור שמופה → הפוך ל**היפר-לינק כחול מודגש** (`<a href="https://drive.google.com/...">`).
-- שמור עיצוב RTL מלא.
+**Section 1 — Linked narrative text**
+- Copy the original text.
+- Every mapped reference becomes a **blue underlined hyperlink** to its Drive file.
+- Maintain correct text direction (RTL/LTR) throughout.
 
-#### חלק ב' — טבלת מפתח מסמכים
+**Section 2 — Document reference table**
+- Columns: #, Reference, Filename (hyperlink), Subfolder, Type, Date
+- For RTL: first column on the right (`w:bidiVisual`).
+- Filename column = clickable blue hyperlink.
+
+**Section 3 — Master folder header**
+- At the top: "Open all documents in one folder:" + hyperlink to the main Drive folder.
+
+Use the reference script at `references/docx-rtl-template.py` for DOCX generation.
+Pass `--direction rtl` or `--direction ltr` based on the document language.
+
+### Phase 4B — Generate Python script (when tools are unavailable)
+
+If DOCX cannot be built directly:
+1. Generate a complete Python script using `python-docx` for the user to download and run.
+2. Include `requirements.txt`: `python-docx>=0.8.11`.
+3. The script accepts JSON mapping input and produces a fully formatted DOCX.
+
+### Phase 5 — Visual verification
+
+1. **Validate links** — confirm every URL starts with `https://drive.google.com/` (not a local path).
+2. **Check direction** — table column order (first column right for RTL), paragraph alignment.
+3. **Check link style** — blue + underline (standard hyperlink style).
+4. **Generate PDF** — convert DOCX to PDF via `libreoffice --convert-to pdf` or available tool.
+5. **Validate PDF** — confirm links are clickable in PDF.
+
+### Phase 6 — Deliver to user
+
+Present:
 ```
-┌──────────────┬─────────────────────┬──────────────┬──────────┐
-│ # מסמך       │ שם הקובץ (לינק)    │ תיקיית משנה  │ סוג      │
-├──────────────┼─────────────────────┼──────────────┼──────────┤
-│ מסמך 1       │ 📎 חשבונית.pdf      │ פיננסי/2024  │ PDF      │
-│ מסמך 2       │ 📎 חוזה-שכירות.docx │ משפטי/2024   │ DOCX     │
-└──────────────┴─────────────────────┴──────────────┴──────────┘
-```
-- העמודה הראשונה **מימין** (RTL: `bidiVisual`).
-- שם הקובץ = היפר-לינק כחול לחיץ.
+Index document ready!
 
-#### חלק ג' — כותרת עליונה
-- בראש המסמך: **"לפתיחת כל המסמכים בתיקייה אחת:"** + לינק לתיקיית ה-Drive הראשית.
+DOCX (editable): [path/link]
+PDF  (for sending): [path/link]
 
-#### הגדרות RTL ב-DOCX (`python-docx`):
-```python
-from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
+Summary:
+- 15 documents linked
+- 2 references need manual review (highlighted)
+- Reminder: change folder permission to "viewer" before sending
 
-# RTL לכל פסקה
-pPr = paragraph._p.get_or_add_pPr()
-bidi = OxmlElement('w:bidi')
-bidi.set(qn('w:val'), '1')
-pPr.append(bidi)
-
-# RTL לטבלה
-tblPr = table._tbl.tblPr
-bidiVisual = OxmlElement('w:bidiVisual')
-tblPr.append(bidiVisual)
-```
-
-### Phase 4B — יצירת קוד Python (כשכלים לא זמינים)
-
-אם אין אפשרות ליצור DOCX ישירות:
-1. ייצר סקריפט Python מלא עם `python-docx` שהמשתמש מוריד ומריץ.
-2. כלול `requirements.txt`: `python-docx>=0.8.11`.
-3. הסקריפט מקבל JSON עם המיפוי ומייצר DOCX מושלם.
-
-### Phase 5 — אימות ויזואלי
-
-1. **אמת לינקים** — ודא שכל URL מתחיל ב-`https://drive.google.com/` ולא בנתיב מקומי.
-2. **בדוק RTL** — כיוון הטבלה (עמודה ראשונה מימין), כיוון פסקאות.
-3. **בדוק צבע לינקים** — כחול + קו תחתון (סגנון היפר-לינק סטנדרטי).
-4. **צור PDF** — המר DOCX → PDF (דרך `libreoffice --convert-to pdf` או כלי זמין).
-5. **אמת PDF** — ודא שהלינקים לחיצים גם ב-PDF.
-
-### Phase 6 — מסירה למשתמש
-
-הצג:
-```
-✅ האינדקס המקושר מוכן!
-
-📄 DOCX (לעריכה): [נתיב/קישור]
-📕 PDF (לשליחה):   [נתיב/קישור]
-
-📊 סיכום:
-- 15 מסמכים מקושרים
-- 2 אזכורים שדורשים בדיקה ידנית (סומנו בצהוב)
-- ⚠️ תזכורת: שנה הרשאת תיקייה ל"צופה" לפני שליחה
-
-📎 קישור לתיקייה הראשית: [URL]
+Main folder link: [URL]
 ```
 
 ---
 
-## 📋 פורמט טבלת המפתח
+## Reference table format
 
-```markdown
-<div dir="rtl" lang="he">
+The reference table in the output document follows this structure:
 
-# 📚 אינדקס מסמכים מקושר
-_נוצר: 2026-06-25 | סה"כ מסמכים: 15_
+| # | Reference | Filename (link) | Subfolder | Type | Date |
+|---|---|---|---|---|---|
+| 1 | Invoice Oct 2024 | [invoice-10-2024.pdf](https://drive.google.com/...) | financial/2024 | PDF | 2024-10-15 |
+| 2 | Lease agreement | [lease-2024.pdf](https://drive.google.com/...) | legal/2024 | PDF | 2024-01-01 |
 
-## 🔗 קישור לתיקייה הראשית
-[📁 פתח את כל המסמכים](https://drive.google.com/drive/folders/...)
-
-## 📋 טבלת מפתח
-
-| # | אירוע / אזכור | שם הקובץ | תיקיית משנה | סוג | תאריך מסמך |
-|---|---------------|----------|-------------|-----|-----------|
-| 1 | חשבונית חשמל אוקטובר | [📎 חשבונית-חשמל-10-2024.pdf](https://drive.google.com/...) | פיננסי | PDF | 2024-10-15 |
-| 2 | חוזה שכירות | [📎 חוזה-שכירות-2024.pdf](https://drive.google.com/...) | משפטי | PDF | 2024-01-01 |
-
-</div>
-```
+For RTL documents (Hebrew/Arabic), headers and column order are mirrored.
 
 ---
 
-## 🌐 התאמה לסביבות Claude שונות
+## What this skill NEVER does
 
-### Claude Code (CLI / Web App)
-- **מלא:** סריקת Drive אוטומטית + יצירת DOCX/PDF ישירות.
-- **כלים:** Google Drive MCP + `python-docx` + `libreoffice`.
-- הסקיל פועל אוטומטית עם כל הפאזות.
-
-### Claude.ai (Chat רגיל)
-- **חלקי:** המשתמש מדביק קישורים ידנית (Phase 2B).
-- **פלט:** קוד Python מוכן להרצה (Phase 4B) או Artifact עם HTML.
-- הסקיל מנחה את המשתמש שלב-שלב.
-
-### Claude Cowork
-- **תלוי באינטגרציות:** אם Google Drive מחובר → Phase 2A, אחרת → Phase 2B.
-- **פלט:** מסמך דרך כלי Cowork הזמינים.
-
-### הנחיה אוניברסלית לכל הסביבות
-בתחילת כל הפעלה, בדוק:
-```
-1. האם Google Drive MCP/Integration זמין? → קבע Phase 2A/2B
-2. האם python-docx או pandoc זמינים?     → קבע Phase 4A/4B
-3. האם LibreOffice זמין?                  → קבע אם PDF אפשרי
-4. התאם את התהליך בהתאם
-```
+- Use local paths (`C:\`, `/Users/`) as links — only `https://drive.google.com/`.
+- Modify / delete / move files in Google Drive.
+- Skip sharing permission validation.
+- Produce RTL when document language is LTR, or vice versa.
+- Skip user approval (Phase 3 -> Phase 4).
+- Send the document by email without explicit user approval.
 
 ---
 
-## ❌ מה הסקיל לעולם לא יעשה
+## Example invocations
 
-- לא ישתמש בנתיבים מקומיים (`C:\`, `/Users/`) כקישורים — רק `https://drive.google.com/`.
-- לא ישנה / ימחק / יזיז קבצים ב-Google Drive.
-- לא ידלג על אימות הרשאות שיתוף.
-- לא ייצר מסמך LTR כשהשפה היא עברית.
-- לא ידלג על אישור המשתמש (Phase 3 → Phase 4).
-- לא ישלח את המסמך במייל בלי אישור מפורש.
+**English — Claude Code:**
+> "Build a linked index from my Drive folder for these court documents: [URL]"
 
----
+**English — Claude.ai:**
+> "I have 12 documents in Drive. Build a Word doc with a table where each row links to a file."
 
-## 🚀 דוגמאות הפעלה
-
-**עברית — Claude Code:**
+**Hebrew — any environment:**
 > "בנה לי אינדקס מקושר למסמכי ההשתלשלות מתיקיית ה-Drive הזו: [URL]"
 
-**עברית — Claude.ai:**
-> "יש לי 12 מסמכים ב-Drive. תבנה לי מסמך Word עם טבלה שכל שורה היא לינק לחיץ לקובץ"
-
-**English — Any environment:**
-> "Create a linked index document from my Google Drive folder for my lawyer"
-
-**מצומצם:**
-> "תקשר את הנספחים במכתב לקבצים ב-Drive"
+**Minimal:**
+> "Link the appendices in this letter to the Drive files"
 
 ---
 
-_Skill version: 1.0.0 | Repo: avi-t1 | Compatible: Claude Code, Claude.ai, Claude Cowork_
+## Files in this skill
+
+| File | Purpose |
+|---|---|
+| `SKILL.md` | This file — workflow and rules |
+| `references/docx-rtl-template.py` | Python script for DOCX generation (RTL + LTR) |
+| `references/mapping-example.json` | Sample mapping JSON (Hebrew) |
+| `references/mapping-example-ltr.json` | Sample mapping JSON (English) |
+| `requirements.txt` | Python dependencies |
+
+---
+
+_Skill version: 2.0.0 | Compatible: Claude Code, Claude.ai, Claude Cowork_
