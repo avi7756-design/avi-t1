@@ -1,0 +1,26 @@
+[
+  {
+    "reference": "Document 1 - Electric bill",
+    "filename": "2024-10-15_electric-bill.pdf",
+    "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view",
+    "subfolder": "financial/2024",
+    "doc_type": "PDF",
+    "date": "2024-10-15"
+  },
+  {
+    "reference": "Appendix C - Lease agreement",
+    "filename": "2024-01-01_lease-agreement.pdf",
+    "drive_url": "https://drive.google.com/file/d/2BcDeFgHiJkLmNoPqRsTuVwXyZ/view",
+    "subfolder": "legal/2024",
+    "doc_type": "PDF",
+    "date": "2024-01-01"
+  },
+  {
+    "reference": "Warning letter from May",
+    "filename": "2024-05-20_warning-letter.docx",
+    "drive_url": "https://drive.google.com/file/d/3CdEfGhIjKlMnOpQrStUvWxYz/view",
+    "subfolder": "legal/2024",
+    "doc_type": "DOCX",
+    "date": "2024-05-20"
+  }
+]
