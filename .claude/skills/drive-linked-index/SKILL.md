@@ -2,13 +2,14 @@
 name: drive-linked-index
 description: >
   Build a professionally formatted Word document (DOCX) where every document
-  reference is a clickable hyperlink to Google Drive. Scans a Drive folder,
-  maps references to share links, and produces a document with embedded
-  hyperlinks, a reference table, and a master folder link.
-  Supports both RTL (Hebrew/Arabic) and LTR (English/etc.) documents.
+  reference is a clickable hyperlink to Google Drive or OneDrive. Scans a
+  cloud folder, maps references to share links, and produces a document with
+  embedded hyperlinks, a reference table with one-line summaries, and a
+  master folder link. Supports both RTL (Hebrew/Arabic) and LTR (English).
+  Can also generate an interactive HTML index view alongside the DOCX.
   Works across Claude Code, Claude.ai, and Claude Cowork.
   Use when the user wants to create an index, catalog, table of contents,
-  or reference document linking to files stored in Google Drive.
+  or reference document linking to files stored in Google Drive or OneDrive.
 ---
 
 # drive-linked-index
@@ -182,12 +183,37 @@ Main folder link: [URL]
 
 The reference table in the output document follows this structure:
 
-| # | Reference | Filename (link) | Subfolder | Type | Date |
-|---|---|---|---|---|---|
-| 1 | Invoice Oct 2024 | [invoice-10-2024.pdf](https://drive.google.com/...) | financial/2024 | PDF | 2024-10-15 |
-| 2 | Lease agreement | [lease-2024.pdf](https://drive.google.com/...) | legal/2024 | PDF | 2024-01-01 |
+| # | Reference | Filename (link) | Summary | Subfolder | Type | Date |
+|---|---|---|---|---|---|---|
+| 1 | Invoice Oct 2024 | [invoice-10-2024.pdf](https://drive.google.com/...) | Electric bill, 450 NIS | financial/2024 | PDF | 2024-10-15 |
+| 2 | Lease agreement | [lease-2024.pdf](https://drive.google.com/...) | 3-year lease, Apt 4B | legal/2024 | PDF | 2024-01-01 |
 
+Every file gets a **one-line summary** for quick scanning.
 For RTL documents (Hebrew/Arabic), headers and column order are mirrored.
+
+---
+
+## Cloud storage support
+
+| Source | URL pattern | Scan method |
+|---|---|---|
+| Google Drive | `https://drive.google.com/drive/folders/...` | MCP `mcp__Google_Drive__*` tools |
+| OneDrive | `https://onedrive.live.com/...` or SharePoint | MCP `mcp__Microsoft_365__*` tools |
+| Local mount | `G:\` (Drive) or `OneDrive\` folder | Direct filesystem scan |
+
+When OneDrive/SharePoint is the source, use `mcp__Microsoft_365__sharepoint_search`
+to list files and extract share links. The same mapping and DOCX workflow applies.
+
+---
+
+## Optional: HTML index view
+
+When requested, generate a self-contained `index.html` alongside the DOCX:
+- Clickable file list with Drive/OneDrive links
+- Search/filter by filename or reference
+- File type distribution chart
+- RTL support for Hebrew content
+- Works offline — no external dependencies
 
 ---
 
@@ -230,4 +256,4 @@ For RTL documents (Hebrew/Arabic), headers and column order are mirrored.
 
 ---
 
-_Skill version: 2.0.0 | Compatible: Claude Code, Claude.ai, Claude Cowork_
+_Skill version: 2.1.0 | Compatible: Claude Code, Claude.ai, Claude Cowork_

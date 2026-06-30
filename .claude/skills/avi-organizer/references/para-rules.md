@@ -94,3 +94,31 @@ Threshold: >=70 = auto-classify, <70 = _REVIEW_NEEDED/.
 - **Year boundary docs**: use document date, not arrival date.
 - **Multilingual filenames**: preserve original language.
 - **No date anywhere**: use `UNDATED_` prefix and route to `_REVIEW_NEEDED/`.
+
+---
+
+## GTD Integration (Supplementary Tags)
+
+When classifying, also assign GTD-style status tags:
+
+| Signal | Tag | Meaning |
+|---|---|---|
+| Has a next-action or deadline | `Status_Actionable` | Requires action |
+| Waiting for external input | `Status_Waiting` | Blocked on someone |
+| Low priority, "someday" | `Status_Someday` | Not urgent |
+| Pure reference, no action | `Status_Reference` | Lookup only |
+| Completed/delivered | `Status_Closed` | Done |
+
+---
+
+## 5S Quality Layer
+
+Apply 5S principles during classification:
+
+| 5S Step | Application |
+|---|---|
+| **Sort** (Seiri) | Separate real files from junk (0 KB, temp, broken) |
+| **Set in order** (Seiton) | Assign each file to exactly one P.A.R.A bucket |
+| **Shine** (Seiso) | Flag duplicates, empty files, orphans in `_REVIEW_DELETE/` |
+| **Standardize** (Seiketsu) | Apply `YYYY-MM-DD_[topic]_[version].ext` naming |
+| **Sustain** (Shitsuke) | Generate auto-sort script for ongoing maintenance |
