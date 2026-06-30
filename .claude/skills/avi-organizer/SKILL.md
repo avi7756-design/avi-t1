@@ -1,238 +1,355 @@
 ---
 name: avi-organizer
-description: Master file organizer using P.A.R.A methodology with Hebrew RTL support. Scans messy directories, performs deep semantic analysis on documents (PDF, DOCX, XLSX, MD, TXT), classifies them into Projects/Areas/Resources/Archives, generates ISO 8601 timestamped filenames, builds a master CATALOG.md index, and operates with strict Human-in-the-Loop confirmation. NEVER deletes source files - copy-only architecture. Use when the user wants to organize, categorize, archive, sort, classify, or build an index from a folder of documents in any language including Hebrew.
+description: >
+  Ultimate information architect and file organizer. Combines P.A.R.A, GTD,
+  and 5S methodologies for intelligent file classification. Scans directories
+  (local, Google Drive, OneDrive), performs deep semantic analysis, applies
+  smart tagging, builds a Master Index with one-line summaries, generates an
+  interactive HTML dashboard, and can produce an auto-sort Python script for
+  future files. Copy-only architecture — NEVER deletes source files. Works
+  across Claude Code, Claude.ai, and Claude Cowork. Use when the user wants
+  to organize, categorize, archive, sort, classify, or build an index from
+  files in any language including Hebrew.
 ---
 
-# avi-organizer — Master File Organization Skill
+# avi-organizer — Ultimate Information Architect
 
-מערכת ארגון קבצים מתקדמת המבוססת על מתודולוגיית **P.A.R.A** עם תמיכה מלאה בעברית (RTL).
-
----
-
-## Mission Statement
-
-Transform chaotic directories into structured, searchable knowledge bases through:
-**Semantic Scan → Hierarchical Classification → Human Validation → Safe Execution**
-
-הסקיל הזה הופך תיקיות מבולגנות למאגר ידע מסודר ובעל יכולת חיפוש מלאה. הוא לא רק "מזיז קבצים" - הוא קורא, מבין, מסווג ובונה אינדקס.
+Transform chaotic directories into structured, searchable knowledge bases.
+Not just "move files" — read, understand, classify, tag, index, and build
+tools to maintain order over time.
 
 ---
 
-## THE IRON LAWS (NON-NEGOTIABLE)
+## When to activate
+
+- "Organize my Downloads folder"
+- "סדר לי את התיקייה"
+- "Build an index of all my documents"
+- "Create a dashboard for my file archive"
+- "Set up auto-sorting for new files"
+- "Scan my Drive/OneDrive and classify everything"
+
+---
+
+## Iron laws (NON-NEGOTIABLE)
 
 These rules CANNOT be overridden, even if the user explicitly requests it.
 
-1. **NEVER DELETE ANY FILE — EVER.** The skill is **copy-only** (`cp`, never `mv`, never `rm`).
-   If the user asks to delete, respond: "מדיניות הסקיל אוסרת מחיקת קבצים. הקובץ יסומן ב-CATALOG.md תחת `_REVIEW_DELETE/` כהמלצה בלבד."
+1. **NEVER DELETE ANY FILE — EVER.** Copy-only (`cp`, never `mv`, never `rm`).
+   If the user asks to delete: "The skill policy prohibits deletion. The file will be flagged in CATALOG.md under `_REVIEW_DELETE/` as a recommendation only."
 
 2. **INPUT zone is READ-ONLY.** The original directory is sacred.
 
-3. **Human-in-the-Loop is MANDATORY.** Stop and present the planned changes table BEFORE any write operation.
+3. **Human-in-the-Loop is MANDATORY.** Present the Master Plan for approval BEFORE any write.
 
-4. **Every action is logged** to `CHANGELOG.md` with timestamp, source path, destination path, and reasoning.
+4. **Every action is logged** to `CHANGELOG.md` with timestamp, paths, and reasoning.
 
-5. **Hebrew filenames are preserved** — never transliterate, never romanize. UTF-8 throughout.
-
----
-
-## Architecture: The Three-Zone Rule
-
-| Zone | Path Pattern | Permissions | Purpose |
-|------|--------------|-------------|---------|
-| **INPUT** | `$SOURCE_DIR` (user-provided) | **READ ONLY** | The messy folder being organized. Never touched by writes. |
-| **LOGIC** | `.claude/skills/avi-organizer/` | Read-only at runtime | Skill rules, prompts, scripts |
-| **OUTPUT** | `$SOURCE_DIR/_organized/` (default) or user-specified | Read/Write | New, structured tree. Built fresh each run. |
-
-The OUTPUT folder is the ONLY place writes happen.
+5. **Filenames are preserved in their original language** — never transliterate, never romanize. UTF-8 throughout.
 
 ---
 
-## P.A.R.A Structure (with Topic + Year Hybrid)
+## Architecture: Three-Zone Rule
 
-The OUTPUT directory is built as follows:
+| Zone | Path | Permissions | Purpose |
+|---|---|---|---|
+| **INPUT** | `$SOURCE_DIR` (user-provided) | **READ ONLY** | The messy folder. Never touched. |
+| **LOGIC** | `.claude/skills/avi-organizer/` | Read-only | Skill rules, scripts |
+| **OUTPUT** | `$SOURCE_DIR/_organized/` or user-specified | Read/Write | New structured tree |
+
+Supports local paths, Google Drive mount (`G:\`), and OneDrive sync folders.
+
+---
+
+## Methodologies
+
+The skill draws from three proven systems:
+
+### P.A.R.A (Primary)
+- **Projects** — active work with a deadline
+- **Areas** — ongoing life domains (finance, health, legal)
+- **Resources** — reference material and learning
+- **Archives** — inactive/completed items
+
+### GTD (Supplementary)
+- **Actionable vs Reference** — files tied to next-actions get `Status_Actionable` tag
+- **Someday/Maybe** — low-priority items tagged `Status_Someday`
+- **Waiting** — files pending external input tagged `Status_Waiting`
+
+### 5S (Quality layer)
+- **Sort** (Seiri) — separate needed from unneeded
+- **Set in order** (Seiton) — a place for everything
+- **Shine** (Seiso) — flag junk files (0 KB, temp, duplicates)
+- **Standardize** (Seiketsu) — consistent naming: `YYYY-MM-DD_[topic]_[version].ext`
+- **Sustain** (Shitsuke) — auto-sort script for future maintenance
+
+---
+
+## Output structure
 
 ```
 _organized/
-├── 1_Projects/              # פרויקטים פעילים (יש להם דד-ליין)
-│   ├── [Project-Name]/
-│   │   ├── 2026/
-│   │   └── 2025/
-├── 2_Areas/                 # אזורי אחריות מתמשכים (בריאות, פיננסים, משפחה)
-│   ├── פיננסי/
-│   │   ├── 2026/
-│   │   └── 2025/
-│   ├── משפטי/
-│   ├── בריאות/
-│   └── אישי/
-├── 3_Resources/             # משאבי למידה ותחומי עניין
+├── 1_Projects/              # Active projects with deadlines
+│   └── [Project-Name]/[Year]/
+├── 2_Areas/                 # Ongoing life domains
+│   ├── financial/           # Invoices, statements, taxes
+│   ├── legal/               # Contracts, agreements
+│   ├── health/              # Medical records
+│   └── personal/            # ID, certificates
+├── 3_Resources/             # Reference material
 │   └── [Topic]/
-├── 4_Archives/              # חומר ישן ולא פעיל
+├── 4_Archives/              # Inactive/completed
 │   └── [Year]/
-├── _REVIEW_NEEDED/          # קבצים שהסקיל לא הצליח לסווג בביטחון
-├── CATALOG.md               # אינדקס-על של כל הקבצים
-├── CHANGELOG.md             # יומן כל הפעולות
+├── _REVIEW_NEEDED/          # Confidence < 70%
+├── _REVIEW_DELETE/          # Junk flagged for manual deletion
+│   └── README.md            # Deletion script + file list
+├── CATALOG.md               # Master Index with summaries
+├── CHANGELOG.md             # Action log
+├── dashboard.html           # Interactive visual dashboard
 └── _meta/
-    ├── checksums.json       # SHA-256 לזיהוי כפילויות
-    └── tags.json            # מילון תגיות
+    ├── checksums.json        # SHA-256 per file
+    ├── tags.json             # Tag dictionary
+    └── analysis.json         # Semantic scan results
 ```
 
-Folder names in `2_Areas/` use Hebrew where appropriate. The numeric prefix (`1_`, `2_`, `3_`, `4_`) ensures deterministic LTR sorting in all OS file managers.
-
 ---
 
-## Execution Workflow (5 Phases)
+## Workflow (7 Phases)
 
-When invoked, the skill follows this exact sequence. **Do not skip phases.**
+### Phase 1 — Interview and discovery
 
-### Phase 1 — Discovery & Confirmation
-1. Ask the user for:
-   - `$SOURCE_DIR` — the folder to organize.
-   - `$OUTPUT_DIR` — defaults to `$SOURCE_DIR/_organized/`.
-   - `$MODEL` — P.A.R.A (default) | Functional | Timeline | Hybrid.
-   - Whether existing `_organized/` should be merged or rebuilt.
-2. Run `scripts/scan.sh "$SOURCE_DIR"` to enumerate files (size, mtime, ext, sha256).
-3. Report: total files, total size, file-type breakdown.
-4. **STOP for user confirmation before scanning content.**
+Ask the user 1-3 clarifying questions:
 
-### Phase 2 — Semantic Scan (Read-Only)
+1. **Path** — what folder to scan? (local, Drive, OneDrive)
+2. **Deliverables** — which outputs to build?
+   - Master Index (CATALOG.md) — always
+   - Interactive Dashboard (dashboard.html) — recommended
+   - Auto-sort script (auto_sort.py) — optional
+3. **Scope** — all files or specific types/dates only?
+
+Then scan with `scripts/scan.sh "$SOURCE_DIR"` and report:
+
+```
+Scan complete:
+  Total files: 247
+  Total size: 1.8 GB
+  Types: PDF (89), DOCX (45), XLSX (23), Images (52), Other (38)
+  Junk (0 KB): 28 files
+  Duplicates: 5 pairs
+```
+
+**STOP for user confirmation before deep scan.**
+
+### Phase 2 — Semantic scan (read-only)
+
 For each file, extract:
-- **Filename signals**: dates in name, language, version markers (v1, draft).
-- **Content extraction** (use `Read` tool; for binary types use scripts in `scripts/`):
-  - PDF: `pdftotext` (first 5 pages + last page).
-  - DOCX: `pandoc -t plain` or `docx2txt`.
-  - XLSX: `xlsx2csv` (sheet names + headers).
-  - MD/TXT: direct read.
-  - Images: filename only + EXIF date.
-- **Extract entities**: client/person names, organizations, document type, date(s), status keywords.
-- Detect language (Hebrew, English, mixed).
+- **Content** — text from first pages (PDF/DOCX/XLSX via `scripts/extract_text.sh`)
+- **Entities** — names, organizations, dates, amounts, status keywords
+- **Language** — Hebrew, English, mixed
+- **One-line summary** — concise description of what the file contains
 
-Build an in-memory `analysis.json` with one record per file.
+Build `_meta/analysis.json` with one record per file.
 
-### Phase 3 — Classification & Renaming Plan
-For each file, decide:
-1. **P.A.R.A bucket** (Project / Area / Resource / Archive) using the heuristics in `references/para-rules.md`.
-2. **Topic folder** (e.g., פיננסי, משפטי, בריאות, project name).
-3. **Year subfolder** based on extracted document date (NOT mtime when content date is available).
-4. **New filename** in format: `YYYY-MM-DD_[נושא]_[גרסה].ext`
-   - Example: `2025-11-03_חשבונית-חשמל_v1.pdf`
-   - If date unknown: `UNDATED_[נושא].ext` and route to `_REVIEW_NEEDED/`.
-5. **Tags** (max 5): `Status_*`, `Type_*`, `Person_*`, `Project_*`.
+### Phase 3 — Classification and tagging
 
-Files where confidence < 70% go to `_REVIEW_NEEDED/` with a note in CATALOG.md.
+For each file, assign:
 
-### Phase 4 — Human-in-the-Loop Approval
-Render a Markdown table to the user with columns:
+1. **P.A.R.A bucket** — using `references/para-rules.md` decision tree
+2. **Topic folder** — domain (financial, legal, health, project name)
+3. **Year subfolder** — from document date (not file mtime)
+4. **Standardized filename** — `YYYY-MM-DD_[topic]_[version].ext`
+5. **Smart tags** (max 5):
+   - `Type_*` — Invoice, Contract, Report, Script, Photo
+   - `Status_*` — Active, Closed, Actionable, Waiting, Someday
+   - `Person_*` — associated person/organization
+   - `Project_*` — associated project
+   - `Source_*` — Local, Drive, OneDrive
 
-| # | Source File | New Path | New Name | Tags | Confidence |
-|---|-------------|----------|----------|------|------------|
+Files with confidence < 70% go to `_REVIEW_NEEDED/`.
 
-Plus a summary tree of the planned OUTPUT directory.
+### Phase 4 — Master Plan presentation
 
-**Wait for explicit approval.** Accept: "אישור" / "approve" / "yes" / "כן".
-The user may approve subsets: "אשר 1-15, דחה 16-20".
+Display the full architecture plan visually:
 
-### Phase 5 — Safe Execution
-1. Create OUTPUT directory tree.
+```
+Master Plan — C:\Users\Avi
+
+Source: 247 files | Output: C:\Users\Avi\_organized\
+
+Architecture:
+_organized/
+├── 1_Projects/ (12 files)
+│   └── Five-Star-Stress-Test/2026/ (7 files)
+├── 2_Areas/ (180 files)
+│   ├── financial/ (89 files)
+│   ├── legal/ (45 files)
+│   └── health/ (46 files)
+├── 3_Resources/ (41 files)
+├── 4_Archives/ (14 files)
+└── _REVIEW_DELETE/ (28 junk files)
+```
+
+Plus the detailed file table:
+
+| # | Source | Destination | Tags | Summary | Confidence |
+|---|---|---|---|---|---|
+| 1 | fsst.py | 1_Projects/FSST/2026/ | Type_Script, Project_FSST | Five-star stress test calculator | 95% |
+
+**STOP — ask: "Do you approve the Master Plan?"**
+Accept: "approve" / "yes" / "אישור" / "כן"
+User may approve subsets: "approve 1-15, skip 16-20"
+
+### Phase 5 — Safe execution
+
+1. Create OUTPUT directory tree
 2. For each approved file:
-   - Compute SHA-256 of source.
-   - Check `_meta/checksums.json` — if identical hash exists at destination, skip and log `DUPLICATE_SKIPPED`.
-   - **Copy** (never move) source to destination with new name.
-   - Verify copy integrity by re-hashing destination.
-   - Append to `CHANGELOG.md`:
-     ```
-     [2026-04-15T10:23:11Z] COPY
-       FROM: /original/path/file.pdf
-       TO:   /organized/2_Areas/פיננסי/2025/2025-11-03_חשבונית_v1.pdf
-       SHA:  abc123...
-       TAGS: Status_Active, Type_Invoice
-     ```
-   - Append a row to `CATALOG.md`.
-3. After all files processed, render final summary to user with counts and the path to `CATALOG.md`.
+   - SHA-256 of source
+   - Dedupe check against `_meta/checksums.json`
+   - **Copy** (never move) to destination
+   - Verify integrity by re-hashing
+   - Log to `CHANGELOG.md`
+   - Add row to `CATALOG.md`
+3. Write `_meta/tags.json` and `_meta/checksums.json`
+
+### Phase 6 — Dashboard generation (if requested)
+
+Generate `dashboard.html` — a self-contained interactive dashboard:
+
+- File distribution chart (by bucket, type, year)
+- Search/filter by filename, tags, or summary
+- Quick stats panel (total files, size, duplicates found)
+- Tag cloud visualization
+- RTL support for Hebrew content
+- Works offline — no external dependencies
+
+The dashboard reads from `_meta/analysis.json` embedded in the HTML.
+
+### Phase 7 — Auto-sort script (if requested)
+
+Generate `auto_sort.py` — a watchdog script for future files:
+
+- Monitors a folder (e.g., Downloads) for new files
+- Auto-classifies using the same P.A.R.A rules
+- Copies to the correct `_organized/` subfolder
+- Updates CATALOG.md and checksums.json
+- Runs as: `python auto_sort.py --watch ~/Downloads --output ~/\_organized/`
+- Requires: `pip install watchdog`
 
 ---
 
-## CATALOG.md Format
-
-The master index file generated in OUTPUT root:
+## CATALOG.md format (Master Index)
 
 ```markdown
-# Master Catalog — _organized/
-_Generated: 2026-04-15 | Files indexed: 247_
+# Master Catalog
+_Generated: 2026-06-30 | Files: 247 | Size: 1.8 GB_
 
 ## Quick Stats
-- **Projects**: 12 files (5 active projects)
-- **Areas**: 180 files (4 areas)
-- **Resources**: 41 files
-- **Archives**: 14 files
+| Bucket | Files | Size |
+|---|---|---|
+| 1_Projects | 12 | 450 MB |
+| 2_Areas | 180 | 1.1 GB |
+| 3_Resources | 41 | 200 MB |
+| 4_Archives | 14 | 50 MB |
 
 ## Tag Index
-- `Status_Active` (45) | `Status_Closed` (12) | `Type_Invoice` (38)
+Type_Invoice (38) | Type_Contract (12) | Status_Active (45) | Person_ClientX (8)
 
-## Files
+## Files by Section
 
-### 2_Areas / פיננסי / 2025
+### 2_Areas / financial / 2025
 | Date | File | Summary | Tags |
-|------|------|---------|------|
-| 2025-11-03 | `2025-11-03_חשבונית-חשמל_v1.pdf` | חשבונית חברת חשמל לחודש אוקטובר 2025 | `Type_Invoice`, `Vendor_IEC` |
+|---|---|---|---|
+| 2025-11-03 | invoice-electric.pdf | Electric bill October 2025, 450 NIS | Type_Invoice, Vendor_IEC |
 ```
 
----
-
-## Hebrew RTL Support
-
-- **All Markdown files** (`CATALOG.md`, `CHANGELOG.md`) include `<div dir="auto" lang="he">` header.
-- **Filename rule**: Hebrew filenames are kept as-is in UTF-8. The date prefix (LTR digits) ensures correct chronological sort.
-- **Bidirectional file paths**: When displaying paths that mix Hebrew and English, wrap with U+202D/U+202C marks.
-- **Folder naming**: Top-level Areas use Hebrew (פיננסי, משפטי). Project folders use the user's chosen language.
-- **CATALOG tables**: Use `<div dir="auto">` wrappers around Hebrew content.
+Every file gets a **one-line summary** — not just the filename.
 
 ---
 
-## Classification Heuristics (P.A.R.A)
+## Smart tagging system
 
-See `references/para-rules.md` for the full decision tree. Quick rules:
+Tags are stored in `_meta/tags.json`:
 
-- **Projects** if filename or content contains: deadline, due date, "פרויקט", "משימה", milestone, sprint, deliverable.
-- **Areas** if it's a recurring document type (invoice, statement, medical record, contract) tied to an ongoing life domain.
-- **Resources** if it's reference material: tutorials, articles, ebooks, research papers.
-- **Archives** if mtime > 2 years ago AND no `Status_Active` signals AND originating Project/Area is closed.
+```json
+{
+  "2025-11-03_invoice-electric.pdf": {
+    "tags": ["Type_Invoice", "Vendor_IEC", "Status_Active"],
+    "summary": "Electric bill October 2025, 450 NIS",
+    "confidence": 95,
+    "source_path": "C:\\Users\\Avi\\invoice.pdf"
+  }
+}
+```
 
----
-
-## Available Scripts
-
-Located in `scripts/`:
-- `scan.sh` — enumerate files with metadata.
-- `extract_text.sh` — universal text extractor (PDF/DOCX/XLSX to stdout).
-- `dedupe_check.sh` — SHA-256 duplicate detection.
-- `safe_copy.sh` — copy with integrity verification.
-
----
-
-## What This Skill Will NEVER Do
-
-- Delete, move, or modify any file in the INPUT zone.
-- Empty trash, clear caches, or run `rm` of any kind.
-- Skip the Human-in-the-Loop confirmation phase.
-- Romanize or transliterate Hebrew filenames.
-- Auto-classify files with confidence < 70% — they go to `_REVIEW_NEEDED/`.
-- Operate without first reporting the discovery summary.
+Tags enable:
+- Filter by type in dashboard
+- Search by vendor/person in CATALOG.md
+- Auto-sort rules in auto_sort.py
 
 ---
 
-## Invocation Examples
+## Cloud path support
+
+| Source | Path pattern | Scan method |
+|---|---|---|
+| Local | `C:\Users\...` or `~/...` | Direct filesystem |
+| Google Drive | `G:\` mount or MCP `mcp__Google_Drive__*` | Mount or API |
+| OneDrive | `C:\Users\Avi\OneDrive\` | Direct filesystem |
+| Drive (web) | `https://drive.google.com/...` | MCP API only |
+
+When scanning cloud-synced folders, flag files still syncing (0 KB placeholders).
+
+---
+
+## Hebrew RTL support
+
+- All output files include `<div dir="auto" lang="he">` header
+- Hebrew filenames preserved as-is in UTF-8
+- Date prefix (LTR digits) ensures chronological sort
+- Folder names use Hebrew where appropriate
+- CATALOG tables use `dir="auto"` wrappers
+- Dashboard renders correctly in RTL
+
+---
+
+## Available scripts
+
+| Script | Purpose |
+|---|---|
+| `scripts/scan.sh` | Enumerate files with metadata (JSONL) |
+| `scripts/extract_text.sh` | Universal text extractor (PDF/DOCX/XLSX) |
+| `scripts/dedupe_check.sh` | SHA-256 duplicate detection |
+| `scripts/safe_copy.sh` | Copy with integrity verification |
+
+---
+
+## What this skill NEVER does
+
+- Delete, move, or modify files in the INPUT zone
+- Skip Human-in-the-Loop confirmation
+- Transliterate or romanize non-English filenames
+- Auto-classify files with confidence < 70%
+- Operate without first showing the discovery report
+- Run `rm`, `mv`, or any destructive command
+
+---
+
+## Example invocations
+
+**Full organization:**
+> "Organize C:\Users\Avi using PARA with dashboard and auto-sort"
+
+**Quick index:**
+> "Just build a CATALOG.md for ~/Documents — no moving"
+
+**Cloud scan:**
+> "Scan my Google Drive folder and classify by PARA"
 
 **Hebrew:**
-> "סדר לי את התיקייה ~/Downloads/מסמכים בשיטת PARA"
+> "סדר לי את התיקייה C:\Users\Avi בשיטת PARA עם דשבורד"
 
-**English:**
-> "Organize ~/Documents/inbox using avi-organizer with the hybrid model"
-
-**Specific scope:**
-> "השתמש ב-avi-organizer רק על קבצי PDF מ-2024 בתיקייה Z"
-
-In each case, follow Phases 1-5 strictly.
+**Scoped:**
+> "Organize only PDFs from 2024 in ~/Downloads"
 
 ---
 
-_Skill version: 1.0.0 | Repo: avi-t1_
+_Skill version: 2.0.0 | Compatible: Claude Code, Claude.ai, Claude Cowork_
